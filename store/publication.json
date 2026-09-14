@@ -1,16 +1,16 @@
 {
   "title": "Signal Station",
-  "version": "1.6.4",
+  "version": "1.6.5",
   "appId": "37360ca4d9764881bd1d6f4d",
-  "releaseId": "17df3cdc705c453aa37dada1",
+  "releaseId": "306e3d7a142b4d48aca56270",
   "dashboardUrl": "https://developer.repebble.com/dashboard/apps/37360ca4d9764881bd1d6f4d/edit",
   "storeUrl": "https://apps.repebble.com/37360ca4d9764881bd1d6f4d",
   "listingVisibility": "Unlisted",
   "releaseStatus": "Published",
   "dashboardSaved": true,
-  "sourceCommit": "e65d4c2c29ce8bbfcd31e3dadd2f95a9e6086446",
-  "pbwSHA256": "ab7cc3cf2265a42782d8513e75e7a39fa674e37ff5da3fc9c61a8278ffc37204",
-  "pbwBytes": 142594,
+  "sourceCommit": "b83a66c5e5cece9481149eb423948edfe3019b64",
+  "pbwSHA256": "d32693d2a4c207329c2404a2d640795fff9d7a0f588788adf2259961eacfe78f",
+  "pbwBytes": 157721,
   "embeddedPkjs": false,
   "targets": [
     "basalt",
@@ -21,229 +21,56 @@
     "gabbro"
   ],
   "screenshots": {
-    "basalt": 2,
-    "chalk": 2,
-    "diorite": 2,
-    "emery": 2,
-    "flint": 2,
-    "gabbro": 2
+    "basalt": 5,
+    "chalk": 5,
+    "diorite": 5,
+    "emery": 5,
+    "flint": 5,
+    "gabbro": 5
   },
-  "nativeMedia": [
-    {
-      "path": "store/assets/1.6.4/basalt_home.png",
-      "sha256": "79a183da2fdfd7d2791f49a2752fc2146003438aa377a4470d3983d3a6ca7c61"
-    },
-    {
-      "path": "store/assets/1.6.4/chalk_home.png",
-      "sha256": "ab26eb9c8087a4050833a23af98430a8d1cc344cd47f4f83dc57f69f9b733e86"
-    },
-    {
-      "path": "store/assets/1.6.4/diorite_home.png",
-      "sha256": "35141fffe2626ffcef7a63e0e03baf0d7a52a7a1978ec47b532f813dd4a2ef8f"
-    },
-    {
-      "path": "store/assets/1.6.4/emery_home.png",
-      "sha256": "de118d566dc0e4aff271e836fb7f0f5cb99c2aab88ad7a445e30117bd9d7f309"
-    },
-    {
-      "path": "store/assets/1.6.4/flint_home.png",
-      "sha256": "35141fffe2626ffcef7a63e0e03baf0d7a52a7a1978ec47b532f813dd4a2ef8f"
-    },
-    {
-      "path": "store/assets/1.6.4/gabbro_home.png",
-      "sha256": "84dd4407590a0277aa81ce5ac555d9830b5779adf4f2a171da927e5db6e4924c"
-    },
-    {
-      "path": "store/assets/1.6.4/basalt_help.png",
-      "sha256": "b61f6a7e26b2ad79174ce9061c24b86f1d153b2d8e1d47a4d715137a27a02f6f"
-    },
-    {
-      "path": "store/assets/1.6.4/chalk_help.png",
-      "sha256": "60566f72e5fb07178c2df991ef4a4c4cdb6e20e6797c5ca030e07ac17b9cfd38"
-    },
-    {
-      "path": "store/assets/1.6.4/diorite_help.png",
-      "sha256": "d05d6764796e9f842aa641ad88892003b00961239372b42738a69d14c2167715"
-    },
-    {
-      "path": "store/assets/1.6.4/emery_help.png",
-      "sha256": "0f9d303a4446afafdfefd0f282183bb8322d166a0e3ee69e1ca5b64c8a99dfec"
-    },
-    {
-      "path": "store/assets/1.6.4/flint_help.png",
-      "sha256": "d05d6764796e9f842aa641ad88892003b00961239372b42738a69d14c2167715"
-    },
-    {
-      "path": "store/assets/1.6.4/gabbro_help.png",
-      "sha256": "a72de6752cd6a84b3dc49c69bbbfaa73e15d215f7229313a5f625b5de634ee40"
-    }
-  ],
-  "mediaEvidence": "Fresh home/help images from the exact uploaded PBW on all six SDK 4.33.1 emulators; inspected at native resolution. Saved target panels reopened.",
-  "assetVerification": {
-    "verifiedAt": "2026-09-14T22:16:01.063242+00:00",
-    "screenshots": [
-      {
-        "url": "https://developer.repebble.com/api/assets/screenshots/37360ca4d9764881bd1d6f4d/basalt/154d6f1c-1a5e-42c1-aa84-7e20cc76eed5.png",
-        "filename": "basalt_home.png",
-        "status": 200,
-        "matches": false,
-        "sha256": "a312eb53a443476138132e7928c04061945bfa82bf55979892549226de6823cd",
-        "pixelMatch": true,
-        "dimensions": [
-          144,
-          168
-        ]
-      },
-      {
-        "url": "https://developer.repebble.com/api/assets/screenshots/37360ca4d9764881bd1d6f4d/basalt/25e2b732-4065-49bc-8226-c644f3568675.png",
-        "filename": "basalt_help.png",
-        "status": 200,
-        "matches": false,
-        "sha256": "dbdcbaa00a5ca6857aa809358ec1b6c3ff53e2311578862f94c46e3a51bb49ca",
-        "pixelMatch": true,
-        "dimensions": [
-          144,
-          168
-        ]
-      },
-      {
-        "url": "https://developer.repebble.com/api/assets/screenshots/37360ca4d9764881bd1d6f4d/chalk/1b310529-1a6e-446a-af5b-8970679d390c.png",
-        "filename": "chalk_home.png",
-        "status": 200,
-        "matches": false,
-        "sha256": "4315a24038163676c0a0517afb142bbfac5397ee47289ce0499e2043cceda977",
-        "pixelMatch": true,
-        "dimensions": [
-          180,
-          180
-        ]
-      },
-      {
-        "url": "https://developer.repebble.com/api/assets/screenshots/37360ca4d9764881bd1d6f4d/chalk/9b7dcc30-f6d6-413e-b130-b45bba276a68.png",
-        "filename": "chalk_help.png",
-        "status": 200,
-        "matches": false,
-        "sha256": "d908b96b21237f47bb305809a6f64c80fec9594f57401fc9e3a25ad94324707a",
-        "pixelMatch": true,
-        "dimensions": [
-          180,
-          180
-        ]
-      },
-      {
-        "url": "https://developer.repebble.com/api/assets/screenshots/37360ca4d9764881bd1d6f4d/diorite/682c3917-efff-42c6-a918-521e009c5fbe.png",
-        "filename": "diorite_home.png",
-        "status": 200,
-        "matches": false,
-        "sha256": "e40daa9b3b7844022555e2359849e39f680ac9e54ca07969db60a54a3b305687",
-        "pixelMatch": true,
-        "dimensions": [
-          144,
-          168
-        ]
-      },
-      {
-        "url": "https://developer.repebble.com/api/assets/screenshots/37360ca4d9764881bd1d6f4d/diorite/6fb12ddf-cf9d-4830-bdb9-ee595681984a.png",
-        "filename": "diorite_help.png",
-        "status": 200,
-        "matches": false,
-        "sha256": "1e396f8a5ad0bf2c3c5ffdf8761553ec91fa9cea5e940318b039c0b56a6a3fd3",
-        "pixelMatch": true,
-        "dimensions": [
-          144,
-          168
-        ]
-      },
-      {
-        "url": "https://developer.repebble.com/api/assets/screenshots/37360ca4d9764881bd1d6f4d/emery/5b46f837-3e52-473c-98f3-25735fac3030.png",
-        "filename": "emery_home.png",
-        "status": 200,
-        "matches": false,
-        "sha256": "81bf5319158f8ab3b74b836e465a01ebc94fe66db88f7e24ee4e09ba547f8d04",
-        "pixelMatch": true,
-        "dimensions": [
-          200,
-          228
-        ]
-      },
-      {
-        "url": "https://developer.repebble.com/api/assets/screenshots/37360ca4d9764881bd1d6f4d/emery/2f47f3fb-3557-485b-a314-fd2627bf2a5b.png",
-        "filename": "emery_help.png",
-        "status": 200,
-        "matches": false,
-        "sha256": "f722c2975f7681de6529b7943bd1c0b8887854b5db6e7a37377a3bd48f635f76",
-        "pixelMatch": true,
-        "dimensions": [
-          200,
-          228
-        ]
-      },
-      {
-        "url": "https://developer.repebble.com/api/assets/screenshots/37360ca4d9764881bd1d6f4d/flint/ef4a74b7-e489-4149-b5ec-e6b824c0d208.png",
-        "filename": "flint_home.png",
-        "status": 200,
-        "matches": false,
-        "sha256": "e40daa9b3b7844022555e2359849e39f680ac9e54ca07969db60a54a3b305687",
-        "pixelMatch": true,
-        "dimensions": [
-          144,
-          168
-        ]
-      },
-      {
-        "url": "https://developer.repebble.com/api/assets/screenshots/37360ca4d9764881bd1d6f4d/flint/b5b8111d-0bbe-4d15-a44c-a84de705ac4e.png",
-        "filename": "flint_help.png",
-        "status": 200,
-        "matches": false,
-        "sha256": "1e396f8a5ad0bf2c3c5ffdf8761553ec91fa9cea5e940318b039c0b56a6a3fd3",
-        "pixelMatch": true,
-        "dimensions": [
-          144,
-          168
-        ]
-      },
-      {
-        "url": "https://developer.repebble.com/api/assets/screenshots/37360ca4d9764881bd1d6f4d/gabbro/53a35ab2-3343-4da1-b19c-c386fe4eabc5.png",
-        "filename": "gabbro_home.png",
-        "status": 200,
-        "matches": false,
-        "sha256": "5301b79930ca4477502851364951baa796bca9c09d5e991e562c22782d3f2e7b",
-        "pixelMatch": true,
-        "dimensions": [
-          260,
-          260
-        ]
-      },
-      {
-        "url": "https://developer.repebble.com/api/assets/screenshots/37360ca4d9764881bd1d6f4d/gabbro/ad9b2861-d3e7-4da1-b0fe-475d473c4cd9.png",
-        "filename": "gabbro_help.png",
-        "status": 200,
-        "matches": false,
-        "sha256": "b80f02f137b9e6981ece2b4659fd5a2ec6ca714225a7074a97fcb8eedc701475",
-        "pixelMatch": true,
-        "dimensions": [
-          260,
-          260
-        ]
-      }
-    ],
-    "pbw": {
-      "url": "https://developer.repebble.com/api/assets/pbw/37360ca4d9764881bd1d6f4d/1.6.4/40505c49-7ea8-4f0d-90b7-854c773097a8.pbw",
-      "publicStatus": 404,
-      "ownerStatus": 404,
-      "expectedSHA256": "ab7cc3cf2265a42782d8513e75e7a39fa674e37ff5da3fc9c61a8278ffc37204"
-    }
+  "gifs": {
+    "basalt": 1,
+    "chalk": 1,
+    "diorite": 1,
+    "emery": 1,
+    "flint": 1,
+    "gabbro": 1
   },
+  "banners": {
+    "basalt": 1,
+    "chalk": 1,
+    "diorite": 1,
+    "emery": 1,
+    "flint": 1,
+    "gabbro": 1
+  },
+  "mediaManifest": "store/assets/1.6.5/manifest.json",
+  "mediaEvidence": "Five native SDK emulator states per target, plus one slideshow GIF and 720x320 banner. Synthetic example replies. All 36 screenshot/GIF assets match pixels/frames. Banner processing slightly changes antialiased pixels; dimensions and content verified.",
   "publicStoreInstallVerified": false,
   "publicPageObservation": "Application not found",
-  "publicApiObservation": "GET /api/v1/apps/id/37360ca4d9764881bd1d6f4d returned 404 App not found",
-  "physicalValidation": "Prior Time 2 / Pixel 9a capture evidence; no new physical-device run during this Store publication.",
+  "publicApiObservation": "404 App not found",
+  "storePBW": {
+    "url": "https://developer.repebble.com/api/assets/pbw/37360ca4d9764881bd1d6f4d/1.6.5/a50b7375-654a-408d-9284-db6da550bd57.pbw",
+    "publicStatus": 404,
+    "ownerStatus": 404,
+    "ownerMatches": false
+  },
+  "physicalValidation": "No new physical watch run. Android exact published15 passed two emulator Markdown rendering tests. Prior Time2 /Pixel9a capture is earlier evidence.",
   "companion": {
     "name": "Signal Station",
     "url": "https://dr.eamer.dev/downloads/apps/signal-station/",
     "required": true
   },
-  "verifiedAt": "2026-09-14T22:17:21.334049+00:00",
-  "authorization": "Luke Steuber requested the current watch app on Pebble unlisted.",
-  "notes": "Existing 1.5.0 draft preserved. No public-discovery visibility enabled. Public-download verification remains blocked by Store responses; existing Drummer artifact remains available."
+  "verifiedAt": "2026-09-14T23:01:48.016303+00:00",
+  "authorization": "Luke requested release after Consensus and media; prior unlisted choice retained.",
+  "review": "Codex gpt-6-astra and Grok grok-4.6-build. Four reproduced code-preservation findings fixed; Grok dissent about physical proof retained.",
+  "directDownloadVerification": {
+    "checks": 100,
+    "passed": 100,
+    "hosts": [
+      "dr.eamer.dev",
+      "lukesteuber.com"
+    ],
+    "evidence": "<evidence-archive>/signal-station/markdown-20260914/public-verification.json"
+  }
 }
