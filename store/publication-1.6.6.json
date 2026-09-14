@@ -1,0 +1,17 @@
+{
+  "title": "Signal Station",
+  "version": "1.6.6",
+  "appId": "37360ca4d9764881bd1d6f4d",
+  "releaseId": "e936d75e789847d7b6a4b3ea",
+  "releaseStatus": "Published",
+  "listingVisibility": "Unlisted",
+  "storeUrl": "https://apps.repebble.com/37360ca4d9764881bd1d6f4d",
+  "sourceCommit": "7b6fa261a29b743a08ae4e20e12848fa3ad180d6",
+  "pbwSHA256": "bae34930e9bd8c51dda63f559668af0a17ae18d752b6b5c8f6fd3b15a74d2b39",
+  "pbwBytes": 161611,
+  "mediaManifest": "store/assets/1.6.6/manifest.json",
+  "publicStoreInstallVerified": false,
+  "publicPBWStatus": 404,
+  "androidBuild": 16,
+  "physicalValidation": "No new physical handoff or battery test. Six native emulators emitted the exact handoff request and displayed its response."
+}
