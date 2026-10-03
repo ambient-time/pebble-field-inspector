@@ -1,0 +1,30 @@
+{
+  "title": "Signal Station",
+  "version": "1.7.1",
+  "appId": "37360ca4d9764881bd1d6f4d",
+  "releaseId": "bf73a3b43c534da4bebb1d5a",
+  "releaseStatus": "Published",
+  "listingVisibility": "Listed",
+  "storeUrl": "https://apps.repebble.com/37360ca4d9764881bd1d6f4d",
+  "sourceCommit": "68e26c05478e5fa1281adee218bdd03fc946c6ad",
+  "pbwSHA256": "0800b668bc83f120b51b25461dffa07bee6608e8f3f687b1c01c1ff41a1d886f",
+  "pbwBytes": 192793,
+  "embeddedPkjs": false,
+  "targets": [
+    "basalt",
+    "chalk",
+    "diorite",
+    "emery",
+    "flint",
+    "gabbro"
+  ],
+  "storePBW": {
+    "url": "https://appstore-api.repebble.com/api/assets/pbw/37360ca4d9764881bd1d6f4d/1.7.1/9f138628-9423-4763-abd7-c5293d491482.pbw",
+    "publicStatus": 200,
+    "publicMatches": true
+  },
+  "publicStoreInstallVerified": false,
+  "androidBuild": 17,
+  "physicalValidation": "No physical phone/watch Home run for this release. Six-target builds and emulator interaction do not establish physical installation or device actions.",
+  "verifiedAt": "2026-10-03T04:36:47Z"
+}
