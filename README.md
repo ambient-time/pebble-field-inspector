@@ -28,6 +28,15 @@ See [current release evidence](docs/download-preview-2026-10-03.md) for package 
 remaining physical acceptance. The iOS/Garmin capability audit
 describes future ports; it does not establish another working companion.
 
+## Product direction
+
+Signal Station is intended to combine conversation, speech, sensing and optional
+home tools, including generic ESP32 integrations. Current replies are text-only:
+Dick Tracy's phone speech, watch playback and Auto-read have not been ported.
+The direction and reuse guide
+separates existing capabilities, proposed reuse and the next validation gates.
+Text, readings and Home favorites do not require a watch speaker.
+
 ## On your wrist
 
 The 1.8.1 preview adds an exact review before each wrist question. After a
@@ -130,8 +139,10 @@ phone operation require a named-device run; building does not establish them.
 
 See [BUILD.md](BUILD.md) for reproducible checks. The old speech experiment and
 recovery artifacts remain preserved in [the historical handoff](docs/experiment-handoff.md).
-Its speaker-performance gates do not apply to this text-only successor. The old
-server source remains available for recovery. Signal Station does not call it.
+Its speaker-performance gates do not apply to the current text-only release.
+Future speech work needs new evidence; it must not inherit acceptance from the
+parked experiment or another app. The old server source remains available for
+recovery. Signal Station does not call it.
 
 ## Pebble Store release
 
