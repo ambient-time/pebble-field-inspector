@@ -30,6 +30,7 @@ static void clear_timeout(void){s_timeout_timer=NULL;}
 static void *app_timer_register(uint32_t ms,void(*f)(void*),void *ctx){(void)f;(void)ctx;assert(ms>0 && ms<=120000);return(void*)1;}
 static void flush(void *ctx){(void)ctx;flushes++;}
 static void redraw(void){redraws++;}
+static bool s_question_expired;
 static void question_request(const char *kind){(void)kind;refreshes++;}
 typedef struct { int w,h; } GSize;
 typedef struct { GSize size; } GRect;

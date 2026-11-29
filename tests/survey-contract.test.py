@@ -45,6 +45,7 @@ print('PASS preserved message IDs, text-only build, and sleep episode contract')
 # must not become collection/provider actions while reading a saved record.
 handlers = source[source.index('static void local_action('):source.index('static void clicks(', source.index('static void local_action('))]
 request_helper = source[source.index('static void request('):source.index('static void retry_flush(')]
+confirm_sent = source[source.index('static bool home_confirm_sent(void)'):source.index('\nstatic void home_cancel(void) {')]
 program = r'''#include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -74,6 +75,9 @@ static SignalHomePage s_home_page;
 static SignalHomeIntent s_home_intent;
 static bool s_home_review_read;
 static int s_home_selected, home_requests, home_cancels;
+static bool s_home_left,s_question_expired;
+static char s_home_text[901];
+''' + confirm_sent + r'''
 static void clear_timeout(void) {}
 static bool home_view(void) { return (s_view>=VIEW_HOME_LIST && s_view<=VIEW_HOME_HANDOFF) || (s_view==VIEW_WAIT && !strncmp(s_kind,"home-",5)); }
 static void home_cancel(void) { home_cancels++;s_home_intent.consumed=true; }
@@ -125,7 +129,13 @@ int main(void) {
   select_click(NULL,NULL);assert(!s_home_intent.consumed && home_requests==4);
   s_home_review_read=true;
   select_click(NULL,NULL);assert(s_home_intent.consumed && !strcmp(s_kind,"home-confirm") && home_requests==5);
-  select_click(NULL,NULL);assert(home_requests==5);back_click(NULL,NULL);assert(home_cancels==1 && s_view==VIEW_MENU);
+  select_click(NULL,NULL);assert(home_requests==5);
+  // A sent confirm can't be cancelled from the watch: Back leaves to a screen that says it may have run.
+  s_request_pending=false; // outbox_sent clears this once the confirm has left the watch
+  back_click(NULL,NULL);assert(home_cancels==0 && s_view==VIEW_HOME_RESULT && s_home_left && strstr(s_home_text,"may have run"));
+  back_click(NULL,NULL);assert(s_view==VIEW_MENU && home_cancels==0);
+  // Before the confirm has left the watch, Back still cancels it.
+  s_view=VIEW_WAIT;strcpy(s_kind,"home-confirm");s_request_pending=true;back_click(NULL,NULL);assert(home_cancels==1 && s_view==VIEW_MENU);s_request_pending=false;
   strcpy(s_record_id,"exact-capture");strcpy(s_record_kind,"capture");s_status[0]=0;s_view=VIEW_READER;select_click(NULL,NULL);
   assert(!strcmp(s_context_id,"exact-capture") && !strcmp(s_context_kind,"capture"));
   s_view=VIEW_MENU;select_click(NULL,NULL);assert(!s_context_id[0] && !strcmp(s_context_kind,"none"));
