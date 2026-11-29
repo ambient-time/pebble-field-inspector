@@ -27,6 +27,10 @@ static uint16_t s_home_requested_page;
 static int s_home_selected;
 static bool s_home_review_read;
 static char s_home_text[SIGNAL_HOME_TEXT_CAP];
+// Set when Back leaves a confirm that has already left the watch; its result is still accepted.
+static bool s_home_left;
+// Set when a question review expires, so the draft screen can say so in its title.
+static bool s_question_expired;
 static bool s_question_available,s_question_read,s_question_has_prompt;
 static char s_bridge_session[65],s_question_draft[65],s_question_review[65],s_question_text[901];
 static char s_context_id[65],s_context_kind[8]="none",s_record_id[65],s_record_kind[8];
@@ -84,12 +88,18 @@ static void cancel_turn(const char *message) {
   snprintf(s_status, sizeof s_status, "%s", message);
   s_scroll = 0; flush(NULL); redraw();
 }
+// Light the screen and buzz once when something the wearer waited for arrives, twice for a problem.
+// Quiet Time stays quiet.
+static void arrived(bool problem) {
+  light_enable_interaction();
+  if (!quiet_time_is_active()) { if (problem) vibes_double_pulse(); else vibes_short_pulse(); }
+}
 // After a confirm leaves the watch the action may have run, so never ask for it again.
 static const char *timeout_text(const char *kind) {
-  return strcmp(kind, "home-confirm") ? "Timed out. Check the phone, then ask again."
+  return strcmp(kind, "home-confirm") ? "No reply from the phone. Open Signal Station there, then try again."
     : "No result from the phone. The action may have run. Check your phone before trying again.";
 }
-static void timeout(void *unused) { s_timeout_timer = NULL; cancel_turn(timeout_text(s_kind)); }
+static void timeout(void *unused) { s_timeout_timer = NULL; cancel_turn(timeout_text(s_kind)); arrived(true); }
 static void start_timeout(void) { clear_timeout(); s_timeout_timer = app_timer_register(100000, timeout, NULL); }
 static void next_request(void) {
   s_request_id = s_request_id >= 2147483646 ? 1 : s_request_id + 1;
@@ -105,7 +115,10 @@ static void request(const char *kind, const char *prompt) {
   s_request_pending = true; start_timeout(); flush(NULL); redraw();
 }
 static void retry_flush(void) { if (!s_outbox_timer) s_outbox_timer = app_timer_register(100, flush, NULL); }
+static bool home_confirm_sent(void) { return s_view==VIEW_WAIT && !strcmp(s_kind,"home-confirm") && !s_request_pending; }
 static void home_cancel(void) {
+  // A sent action can't be taken back, and the phone ignores a cancel for it; keep the result coming.
+  if (home_confirm_sent()) { s_home_intent.consumed=true; return; }
   s_home_cancel_id=s_request_id; s_home_cancel=s_home_wire;
   if (s_home_intent.intent[0]) s_home_cancel=s_home_intent;
   s_home_intent.consumed=true;
@@ -120,9 +133,9 @@ static void home_request(const char *kind) {
   }
   s_home_wire=s_home_intent;
   signal_transport_resume(&s_transport);
-  next_request(); s_phone_record=false; s_view=VIEW_WAIT; s_scroll=0; s_prompt[0]=0;
+  next_request(); s_phone_record=false; s_view=VIEW_WAIT; s_scroll=0; s_prompt[0]=0; s_home_left=false;
   snprintf(s_kind,sizeof s_kind,"%s",kind);
-  strcpy(s_status,"Contacting Home on the phone..."); s_request_pending=true;
+  strcpy(s_status,!strcmp(kind,"home-confirm")?"Sending the action...":"Contacting Home on the phone..."); s_request_pending=true;
   start_timeout(); flush(NULL); redraw();
 }
 static void home_list(uint16_t page) {
@@ -148,8 +161,8 @@ static void question_request(const char *kind) {
     s_view=VIEW_QUESTION_PHONE; strcpy(s_question_text,"Open or update Signal Station on the phone to review this question."); redraw(); return;
   }
   signal_transport_resume(&s_transport); next_request(); s_phone_record=false; s_scroll=0;
-  s_view=VIEW_WAIT; snprintf(s_kind,sizeof s_kind,"%s",kind);
-  strcpy(s_status,"Preparing the exact question on your phone...");
+  s_view=VIEW_WAIT; snprintf(s_kind,sizeof s_kind,"%s",kind); s_question_expired=false;
+  strcpy(s_status,!strcmp(kind,"question-send")?"Sending your question. Answers can take a minute.":"Preparing the exact question on your phone...");
   s_request_pending=true; start_timeout(); flush(NULL); redraw();
 }
 static void question_binding(DictionaryIterator *iter) {
@@ -216,7 +229,7 @@ static void outbox_sent(DictionaryIterator *iter, void *context) {
   if (s_outbox_kind == 3) s_clear_pending=false;
   if (s_outbox_kind == 4) s_settings_pending=false;
   if (s_outbox_kind == 5) s_ready_pending=false;
-  if (s_outbox_kind == 6 && s_outbox_id==s_request_id) s_request_pending=false;
+  if (s_outbox_kind == 6 && s_outbox_id==s_request_id) { s_request_pending=false; if (!strcmp(s_kind,"home-confirm")) redraw(); }
   if (s_outbox_kind == 7 && s_outbox_id==s_request_id) { s_snapshot_pending=false; if (s_collecting) next_snapshot(); }
   if (s_outbox_kind == 8) s_handoff_id=0;
   if (s_outbox_kind == 9) { Tuple *t=dict_find(iter,MESSAGE_KEY_RequestId); if (t && t->value->uint32==s_home_cancel_id) s_home_cancel_id=0; }
@@ -227,7 +240,7 @@ static void outbox_failed(DictionaryIterator *iter, AppMessageResult reason, voi
   if ((s_outbox_kind==6 || s_outbox_kind==7) && s_outbox_id!=s_request_id) { signal_transport_resume(&s_transport); flush(NULL); return; }
   transport_failed();
 }
-static void inbox_dropped(AppMessageResult reason, void *context) { cancel_turn("Incomplete phone message. Try again."); }
+static void inbox_dropped(AppMessageResult reason, void *context) { cancel_turn(home_confirm_sent()?timeout_text(s_kind):"Incomplete phone message. Try again."); }
 static void accel(AccelData *samples, uint32_t count) {
   if (!s_sampling) return;
   for (uint32_t i=0; i<count; i++) signal_motion_add(&s_motion,samples[i].x,samples[i].y,samples[i].z,samples[i].did_vibrate,samples[i].timestamp);
@@ -450,7 +463,7 @@ static bool home_uint(DictionaryIterator *iter,uint32_t key,uint32_t *value) {
 }
 static void question_expired(void *unused) {
   s_timeout_timer=NULL; s_question_review[0]=s_question_draft[0]=0; s_question_read=false; strcpy(s_question_mode,"none");
-  s_view=s_question_has_prompt?VIEW_QUESTION_DRAFT:VIEW_READER; s_question_row=0; s_scroll=0;
+  s_view=s_question_has_prompt?VIEW_QUESTION_DRAFT:VIEW_READER; s_question_row=0; s_scroll=0; s_question_expired=s_question_has_prompt;
   strcpy(s_status,"Review expired. Open the voice draft on your phone or start a new question."); redraw();
 }
 static void question_receive(DictionaryIterator *iter,uint32_t id) {
@@ -491,7 +504,8 @@ static void question_receive(DictionaryIterator *iter,uint32_t id) {
 }
 static void home_receive(DictionaryIterator *iter,uint32_t id) {
   if (id==s_home_reply_id) { s_ack_id=id; flush(NULL); return; }
-  if (id!=s_request_id || s_view!=VIEW_WAIT || strncmp(s_kind,"home-",5)) return;
+  bool late=s_home_left && s_view==VIEW_HOME_RESULT && !strcmp(s_kind,"home-confirm");
+  if (id!=s_request_id || (s_view!=VIEW_WAIT && !late) || strncmp(s_kind,"home-",5)) return;
   uint32_t version;
   const char *mode=home_string(iter,MESSAGE_KEY_HomeMode,16);
   bool valid=home_uint(iter,MESSAGE_KEY_HomeVersion,&version) && version==SIGNAL_HOME_VERSION && mode;
@@ -515,7 +529,8 @@ static void home_receive(DictionaryIterator *iter,uint32_t id) {
       valid=!strcmp(s_kind,"home-open") && (!action || signal_home_id(action));
       if (valid) { memset(&s_home_intent,0,sizeof s_home_intent); strcpy(s_home_intent.favorite,favorite); if (action) strcpy(s_home_intent.action,action); s_view=VIEW_HOME_DETAIL; }
     } else if (valid && (!strcmp(mode,"handoff") || !strcmp(mode,"result"))) {
-      s_home_intent.consumed=true; s_view=!strcmp(mode,"handoff")?VIEW_HOME_HANDOFF:VIEW_HOME_RESULT;
+      s_home_intent.consumed=true; s_home_left=false; s_view=!strcmp(mode,"handoff")?VIEW_HOME_HANDOFF:VIEW_HOME_RESULT;
+      if (!strcmp(s_kind,"home-confirm")) arrived(false);
     } else valid=false;
     if (valid) strcpy(s_home_text,text);
   }
@@ -546,13 +561,14 @@ static void inbox(DictionaryIterator *iter,void *context) {
   Tuple *t=dict_find(iter,MESSAGE_KEY_BridgeReady);
   bool home_supported=home_cap && home_uint(iter,MESSAGE_KEY_HomeVersion,&home_version) && home_version==SIGNAL_HOME_VERSION;
   s_home_available=signal_home_available_after_sync(s_home_available,t!=NULL,home_cap!=NULL,home_supported);
-  if (t) s_bridge_ready=t->value->uint32!=0;
+  { uint32_t v; if (t && home_uint(iter,MESSAGE_KEY_BridgeReady,&v)) s_bridge_ready=v!=0; }
   uint32_t question_version;
   if (t || dict_find(iter,MESSAGE_KEY_QuestionReviewVersion)) s_question_available=home_uint(iter,MESSAGE_KEY_QuestionReviewVersion,&question_version) && question_version==1;
-  t=dict_find(iter,MESSAGE_KEY_Configured); if (t) s_configured=t->value->uint32!=0;
+  { uint32_t v; if (home_uint(iter,MESSAGE_KEY_Configured,&v)) s_configured=v!=0; }
   t=dict_find(iter,MESSAGE_KEY_Enabled); if (t && t->type==TUPLE_CSTRING) snprintf(s_enabled,sizeof s_enabled,"%s",t->value->cstring);
-  t=dict_find(iter,MESSAGE_KEY_ConfirmTranscript); if (t) s_confirm=t->value->uint32!=0;
+  { uint32_t v; if (home_uint(iter,MESSAGE_KEY_ConfirmTranscript,&v)) s_confirm=v!=0; }
   Tuple *id=dict_find(iter,MESSAGE_KEY_RequestId),*command=dict_find(iter,MESSAGE_KEY_Command);
+  uint32_t rid=0; if (id && !home_uint(iter,MESSAGE_KEY_RequestId,&rid)) id=NULL;
   if(command && command->type==TUPLE_CSTRING && !strcmp(command->value->cstring,"question-offer")) {
     uint32_t offer; if(!s_question_available || !home_uint(iter,MESSAGE_KEY_RequestId,&offer) || !offer || offer==s_question_reply_id || offer==s_request_id) return;
     if(busy()) cancel_turn("");
@@ -567,7 +583,7 @@ static void inbox(DictionaryIterator *iter,void *context) {
   }
   if (id && command && command->type==TUPLE_CSTRING && !strcmp(command->value->cstring,"phone-handoff")) {
     Tuple *hint=dict_find(iter,MESSAGE_KEY_StatusText);
-    if (id->value->uint32==s_answer_id && s_view==VIEW_READER && hint && hint->type==TUPLE_CSTRING) {
+    if (rid==s_answer_id && s_view==VIEW_READER && hint && hint->type==TUPLE_CSTRING) {
       signal_utf8_copy(s_phone_hint,sizeof s_phone_hint,hint->value->cstring); redraw();
     }
     return;
@@ -576,26 +592,26 @@ static void inbox(DictionaryIterator *iter,void *context) {
     s_view=VIEW_READER; strcpy(s_status,"Review this draft on your phone. Update the companion for wrist review."); redraw(); return;
   }
   if (id && command && command->type==TUPLE_CSTRING && !strcmp(command->value->cstring,"ask")) {
-    if (id->value->uint32==s_request_id && (busy() || s_answer_id==s_request_id)) return;
+    if (rid==s_request_id && (busy() || s_answer_id==s_request_id)) return;
     if (busy()) cancel_turn("");
     snprintf(s_kind,sizeof s_kind,"ask");
-    s_request_id=id->value->uint32; s_view=VIEW_WAIT; s_prompt[0]='\0';
+    s_request_id=rid; s_view=VIEW_WAIT; s_prompt[0]='\0';
     snprintf(s_status,sizeof s_status,"Asking through the phone..."); start_timeout(); redraw(); return;
   }
   if (id && command && command->type==TUPLE_CSTRING && !strcmp(command->value->cstring,"cancel")) {
-    if (id->value->uint32==s_request_id) { s_view=VIEW_READER; s_collecting=false; cancel_turn("Stopped from the phone."); }
+    if (rid==s_request_id) { s_view=VIEW_READER; s_collecting=false; cancel_turn("Stopped from the phone."); }
     return;
   }
   if (id && command && command->type==TUPLE_CSTRING && (!strcmp(command->value->cstring,"survey") || !strcmp(command->value->cstring,"capture") || !strcmp(command->value->cstring,"record"))) {
-    if (busy() && id->value->uint32!=s_request_id) cancel_turn("");
+    if (busy() && rid!=s_request_id) cancel_turn("");
     if (!strcmp(command->value->cstring,"record")) {
-      if (busy() && id->value->uint32==s_request_id) return;
-      s_request_id=id->value->uint32; s_phone_record=true; s_configured=true; fresh_question(false); ask(); return;
+      if (busy() && rid==s_request_id) return;
+      s_request_id=rid; s_phone_record=true; s_configured=true; fresh_question(false); ask(); return;
     }
     snprintf(s_kind,sizeof s_kind,"%s",command->value->cstring);
-    collect(id->value->uint32); return;
+    collect(rid); return;
   }
-  if (!id || id->value->uint32!=s_request_id) { redraw(); return; }
+  if (!id || rid!=s_request_id) { redraw(); return; }
   if (home_view()) return;
   Tuple *text=dict_find(iter,MESSAGE_KEY_ResponseText),*status=dict_find(iter,MESSAGE_KEY_StatusText);
   if (text && text->type==TUPLE_CSTRING && text->length<=901 && text->length>1) {
@@ -607,19 +623,26 @@ static void inbox(DictionaryIterator *iter,void *context) {
     if(!history && record && signal_home_id(record) && record_kind && (!strcmp(record_kind,"capture")||!strcmp(record_kind,"answer"))) { strcpy(s_record_id,record); strcpy(s_record_kind,record_kind); }
     signal_utf8_copy(history?s_history:s_answer,TEXT_CAP,text->value->cstring); s_answer_id=s_request_id; s_phone_hint[0]=0;
     s_view=history?VIEW_HISTORY:VIEW_READER; s_status[0]='\0'; s_scroll=0; clear_timeout(); stop_sampling(); s_collecting=s_snapshot_pending=false;
-    s_ack_id=s_request_id; flush(NULL); redraw(); return;
+    s_ack_id=s_request_id; flush(NULL); if (!history) arrived(false); redraw(); return;
   }
   if (status && status->type==TUPLE_CSTRING && busy()) {
     signal_utf8_copy(s_status,sizeof s_status,status->value->cstring);
-    t=dict_find(iter,MESSAGE_KEY_Complete);
-    if (t && t->value->uint32) { s_view=VIEW_READER; clear_timeout(); stop_sampling(); s_collecting=s_snapshot_pending=false; }
+    uint32_t complete;
+    if (home_uint(iter,MESSAGE_KEY_Complete,&complete) && complete) { s_view=VIEW_READER; clear_timeout(); stop_sampling(); s_collecting=s_snapshot_pending=false; }
   }
   redraw();
 }
 #ifdef PBL_MICROPHONE
 static void dictated(DictationSession *session,DictationSessionStatus status,char *text,void *context) {
   if (s_view!=VIEW_DICTATION) return;
-  if (status!=DictationSessionStatusSuccess || !text || !text[0]) { cancel_turn("Question cancelled or unavailable. Check speech settings."); return; }
+  if (status!=DictationSessionStatusSuccess || !text || !text[0]) {
+    cancel_turn(status==DictationSessionStatusFailureNoSpeechDetected?"Didn't catch that. Try again.":
+      status==DictationSessionStatusFailureConnectivityError?"Speech needs the phone connection. Try again when connected.":
+      status==DictationSessionStatusFailureDisabled?"Dictation is turned off. You can ask on the phone instead.":
+      (status==DictationSessionStatusFailureTranscriptionRejected || status==DictationSessionStatusFailureSystemAborted)?"Question cancelled.":
+      "Speech recognition failed. Try again, or ask on the phone.");
+    return;
+  }
   if (strlen(text)>400) { cancel_turn("Question is too long. Please use a shorter question."); return; }
   signal_utf8_copy(s_prompt,sizeof s_prompt,text); s_question_has_prompt=true; question_request("question-open");
 }
@@ -643,7 +666,7 @@ static void ask(void) {
 static void local_action(const char *kind) {
   if (!s_connected || !s_bridge_ready) {
     s_view=VIEW_READER; s_scroll=0;
-    snprintf(s_status,sizeof s_status,"Open Signal Station on your phone. Capture and History work without an answer provider.");
+    snprintf(s_status,sizeof s_status,"Open Signal Station on your phone, then try again.");
     s_ready_pending=true; flush(NULL); redraw(); return;
   }
   request(kind,NULL);
@@ -718,13 +741,17 @@ static void down_click(ClickRecognizerRef r,void *context) {
 static void down_long(ClickRecognizerRef r,void *context) { if (s_view==VIEW_MENU) home_list(0); }
 static void back_click(ClickRecognizerRef r,void *context) {
   if(question_view()) {
-    clear_timeout(); s_question_review[0]=0; s_question_read=false;
+    clear_timeout(); s_question_review[0]=0; s_question_read=false; s_question_expired=false;
     if(s_view==VIEW_QUESTION_SYSTEMS || s_view==VIEW_QUESTION_REVIEW) { s_view=VIEW_QUESTION_DRAFT; s_question_row=0; s_scroll=0; redraw(); return; }
     if(s_question_draft[0] && strcmp(s_kind,"question-send")) question_request("question-cancel");
     else if(s_view==VIEW_WAIT) { s_cancel_id=s_request_id; s_request_pending=false; flush(NULL); }
     s_view=VIEW_MENU; s_scroll=0; redraw(); return;
   }
   if (home_view()) {
+    if (home_confirm_sent()) {
+      clear_timeout(); s_home_intent.consumed=true; s_home_left=true; s_view=VIEW_HOME_RESULT; s_scroll=0;
+      strcpy(s_home_text,"Left early. The action may have run. Check your phone."); redraw(); return;
+    }
     if (busy()) { home_cancel(); s_request_pending=false; clear_timeout(); flush(NULL); }
     s_home_intent.consumed=true;
     s_view=VIEW_MENU; s_scroll=0; redraw(); return;
@@ -783,10 +810,19 @@ static const char *body_text(void) {
   if (s_view==VIEW_HELP) return "Home shortcuts\nUp: Capture\nSelect: Ask\nDown: History\nHold Down: Home favorites\n\nCapture saves selected readings on your phone without a language model request.\nHistory reads recent saved records without a provider.\nAsk uses watch dictation when available. Otherwise, ask on your phone.\n\nUp/Down scroll reports and history. Hold Select on a reply to continue on phone; tap Select to ask again. Back cancels or returns home. Hold Select here to ask.\n\nChoose sources, manage saved history, and configure providers on the phone.";
   if (s_view==VIEW_REVIEW) { snprintf(s_display,sizeof s_display,"%s\n\n%s\n\nSelect: Send\nBack: keep on phone",s_prompt,s_review_context); return s_display; }
   if (s_view==VIEW_HISTORY) return s_history;
-  if (s_view==VIEW_WAIT) { snprintf(s_display,sizeof s_display,"%s%s%s",s_prompt[0]?s_prompt:"",s_prompt[0]?"\n\n":"",s_status); return s_display; }
+  if (s_view==VIEW_WAIT) { snprintf(s_display,sizeof s_display,"%s%s%s",s_status,s_prompt[0]?"\n\n":"",s_prompt[0]?s_prompt:""); return s_display; }
   if (s_view==VIEW_DICTATION) return s_status;
   if (s_status[0]) { snprintf(s_display,sizeof s_display,"%s%s%s",s_status,s_answer[0]?"\n\n":"",s_answer); return s_display; }
   return s_answer[0]?s_answer:"No report yet. Back returns home.";
+}
+// List rows: 24 px fits three on 168 and 180 px screens (it was two at 32 px).
+#define ROW_H 24
+// A small down arrow at the bottom right when list rows continue below.
+static void more_cue(GContext *ctx,GRect b,bool more) {
+  if (!more) return;
+  GPoint tip=GPoint(b.size.w-6,b.size.h-2);
+  graphics_context_set_fill_color(ctx,GColorWhite);
+  for (int i=0;i<4;i++) graphics_fill_rect(ctx,GRect(tip.x-i,tip.y-i,1+2*i,1),0,GCornerNone);
 }
 static void draw_body(Layer *layer,GContext *ctx) {
   GRect b=layer_get_bounds(layer); graphics_context_set_text_color(ctx,GColorWhite);
@@ -794,29 +830,31 @@ static void draw_body(Layer *layer,GContext *ctx) {
     const char *mode=!strcmp(s_question_mode,"none")?"Home: None":!strcmp(s_question_mode,"read")?"Home: Read":s_view==VIEW_QUESTION_SYSTEMS?"Read + actions":"Home: actions";
     const char *draft_rows[]={s_question_draft[0]?"Review and send":"New review",mode,"Edit question","Continue on phone"};
     int rows=s_view==VIEW_QUESTION_DRAFT?4:1+s_question_systems.count+(s_question_systems.page>0)+(s_question_systems.page+1<s_question_systems.pages);
-    int visible=b.size.h/32; if(visible<1) visible=1;
+    int visible=b.size.h/ROW_H; if(visible<1) visible=1;
     int first=s_question_row>=visible?s_question_row-visible+1:0;
     for(int i=first;i<rows && i<first+visible;i++) {
       const char *label=s_view==VIEW_QUESTION_DRAFT?draft_rows[i]:i==0?mode:i<=s_question_systems.count?s_question_systems.items[i-1].label:(s_question_systems.page && i==s_question_systems.count+1)?"Previous systems":"Next systems";
-      GRect row=GRect(0,(i-first)*32,b.size.w,32); bool selected=i==s_question_row;
+      GRect row=GRect(0,(i-first)*ROW_H,b.size.w,ROW_H); bool selected=i==s_question_row;
       if(selected) { graphics_context_set_fill_color(ctx,GColorWhite); graphics_fill_rect(ctx,row,2,GCornersAll); }
       graphics_context_set_text_color(ctx,selected?GColorBlack:GColorWhite);
-      graphics_draw_text(ctx,label,fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD),row,GTextOverflowModeTrailingEllipsis,GTextAlignmentLeft,NULL);
+      graphics_draw_text(ctx,label,fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD),GRect(row.origin.x+3,row.origin.y-2,row.size.w-6,row.size.h),GTextOverflowModeTrailingEllipsis,GTextAlignmentLeft,NULL);
     }
+    more_cue(ctx,b,first+visible<rows);
     return;
   }
   if (s_view==VIEW_HOME_LIST) {
     if (!s_home_page.count) { graphics_draw_text(ctx,"Choose Home favorites on your phone.",font(),b,GTextOverflowModeWordWrap,GTextAlignmentCenter,NULL); return; }
     int rows=s_home_page.count+(s_home_page.page>0)+(s_home_page.page+1<s_home_page.pages);
-    int visible=b.size.h/32; if (visible<1) visible=1;
+    int visible=b.size.h/ROW_H; if (visible<1) visible=1;
     int first=s_home_selected>=visible?s_home_selected-visible+1:0;
     for (int i=first;i<rows && i<first+visible;i++) {
       const char *label=i<s_home_page.count?s_home_page.items[i].label:(s_home_page.page && i==s_home_page.count)?"Previous page":"Next page";
-      bool selected=i==s_home_selected; GRect row=GRect(0,(i-first)*32,b.size.w,32);
+      bool selected=i==s_home_selected; GRect row=GRect(0,(i-first)*ROW_H,b.size.w,ROW_H);
       if (selected) { graphics_context_set_fill_color(ctx,GColorWhite); graphics_fill_rect(ctx,row,2,GCornersAll); }
       graphics_context_set_text_color(ctx,selected?GColorBlack:GColorWhite);
-      graphics_draw_text(ctx,label,fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD),row,GTextOverflowModeTrailingEllipsis,GTextAlignmentLeft,NULL);
+      graphics_draw_text(ctx,label,fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD),GRect(row.origin.x+3,row.origin.y-2,row.size.w-6,row.size.h),GTextOverflowModeTrailingEllipsis,GTextAlignmentLeft,NULL);
     }
+    more_cue(ctx,b,first+visible<rows);
     return;
   }
   if (s_view==VIEW_MENU) {
@@ -867,14 +905,14 @@ static void draw(Layer *layer,GContext *ctx) {
   GRect b=layer_get_bounds(layer); int inset=PBL_IF_ROUND_ELSE(b.size.w/7,7);
   graphics_context_set_fill_color(ctx,GColorBlack); graphics_fill_rect(ctx,b,0,GCornerNone);
   graphics_context_set_text_color(ctx,PBL_IF_COLOR_ELSE(GColorCyan,GColorWhite));
-  graphics_draw_text(ctx,s_view==VIEW_QUESTION_REVIEW?"REVIEW QUESTION":s_view==VIEW_QUESTION_SYSTEMS?"QUESTION HOME":question_view()?"YOUR QUESTION":s_view==VIEW_HOME_REVIEW?"REVIEW ACTION":home_view()?"HOME FAVORITES":s_view==VIEW_MENU?"SIGNAL STATION":s_view==VIEW_HELP?"FIELD MANUAL":s_view==VIEW_REVIEW?"REVIEW DRAFT":s_view==VIEW_DICTATION?"LISTENING":s_view==VIEW_HISTORY?"RECENT HISTORY":busy()?"CONTACTING":"FIELD REPORT",fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD),GRect(inset,s_view==VIEW_MENU?PBL_IF_ROUND_ELSE(10,2):9,b.size.w-inset*2,24),GTextOverflowModeTrailingEllipsis,GTextAlignmentCenter,NULL);
+  graphics_draw_text(ctx,s_view==VIEW_QUESTION_REVIEW?"REVIEW QUESTION":s_view==VIEW_QUESTION_SYSTEMS?"QUESTION HOME":(s_view==VIEW_QUESTION_DRAFT && s_question_expired)?"REVIEW EXPIRED":question_view()?"YOUR QUESTION":s_view==VIEW_HOME_REVIEW?"REVIEW ACTION":home_view()?"HOME FAVORITES":s_view==VIEW_MENU?"SIGNAL STATION":s_view==VIEW_HELP?"FIELD MANUAL":s_view==VIEW_REVIEW?"REVIEW DRAFT":s_view==VIEW_DICTATION?"LISTENING":s_view==VIEW_HISTORY?"RECENT HISTORY":busy()?"CONTACTING":"FIELD REPORT",fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD),GRect(inset,s_view==VIEW_MENU?PBL_IF_ROUND_ELSE(10,2):9,b.size.w-inset*2,24),GTextOverflowModeTrailingEllipsis,GTextAlignmentCenter,NULL);
   if (s_view==VIEW_MENU) {
     graphics_context_set_text_color(ctx,GColorWhite);
     graphics_draw_text(ctx,"PRESS RIGHT BUTTONS",fonts_get_system_font(FONT_KEY_GOTHIC_14),GRect(inset,26,b.size.w-inset*2,18),GTextOverflowModeTrailingEllipsis,GTextAlignmentCenter,NULL);
   }
   graphics_context_set_stroke_color(ctx,PBL_IF_COLOR_ELSE(GColorCyan,GColorWhite)); graphics_draw_line(ctx,GPoint(inset,s_view==VIEW_MENU?44:34),GPoint(b.size.w-inset,s_view==VIEW_MENU?44:34));
   graphics_context_set_text_color(ctx,GColorWhite);
-  const char *footer=s_view==VIEW_HOME_REVIEW?(s_home_review_read?"Select: Confirm | Back: cancel":"Down: read more | Back: cancel"):s_view==VIEW_HOME_LIST?"Up/Down: choose | Select":s_view==VIEW_HOME_DETAIL?(s_home_intent.action[0]?"Select: review | Back: home":"Up/Down: read | Back: home"):s_view==VIEW_HOME_HANDOFF?"Select: phone | Back: home":s_view==VIEW_HOME_RESULT?"Select: favorites | Back: home":s_view==VIEW_REVIEW?"Select: Send | Back: keep":busy()?"Back: stop":s_view==VIEW_MENU?(s_connected?(s_bridge_ready?(s_home_available?"Hold DOWN: Home":"Hold SELECT: help"):"Open phone app"):"Phone disconnected"):"Up/Down: read";
+  const char *footer=s_view==VIEW_HOME_REVIEW?(s_home_review_read?"Select: Confirm | Back: cancel":"Down: read more | Back: cancel"):s_view==VIEW_HOME_LIST?"Up/Down: choose | Select":s_view==VIEW_HOME_DETAIL?(s_home_intent.action[0]?"Select: review | Back: home":"Up/Down: read | Back: home"):s_view==VIEW_HOME_HANDOFF?"Select: phone | Back: home":s_view==VIEW_HOME_RESULT?"Select: favorites | Back: home":s_view==VIEW_REVIEW?"Select: Send | Back: keep":busy()?(home_confirm_sent()?"Back: leave":"Back: stop"):s_view==VIEW_MENU?(s_connected?(s_bridge_ready?(s_home_available?"Hold DOWN: Home":"Hold SELECT: help"):"Open phone app"):"Phone disconnected"):"Up/Down: read";
   if(s_view>=VIEW_QUESTION_DRAFT) {
     const char *primary=s_view==VIEW_QUESTION_REVIEW?(s_question_read?"Select: send":"Down: read more"):s_view==VIEW_QUESTION_PHONE?"Select: phone":s_view==VIEW_QUESTION_SYSTEMS?"Select: change":"Select: open";
     const char *secondary=s_view==VIEW_QUESTION_SYSTEMS?"Back: done":s_view==VIEW_QUESTION_REVIEW?"Back: edit":"Back: cancel";
@@ -892,7 +930,7 @@ static void draw(Layer *layer,GContext *ctx) {
 static void redraw(void) { if (s_window && s_menu_clicks!=(s_view==VIEW_MENU)) { s_menu_clicks=s_view==VIEW_MENU; window_set_click_config_provider(s_window,clicks); } if (s_body) layer_set_frame(s_body,body_bounds(layer_get_bounds(s_canvas))); measure_body(); if(s_canvas) layer_mark_dirty(s_canvas); if(s_body) layer_mark_dirty(s_body); }
 static void connection_changed(bool connected) {
   s_connected=connected; if (!connected) { s_bridge_ready=false; s_home_available=s_question_available=false; }
-  if (!connected && busy()) cancel_turn("Phone connection lost. Reconnect to ask again.");
+  if (!connected && busy()) cancel_turn(home_confirm_sent()?"Phone connection lost. The action may have run. Check your phone before trying again.":"Phone connection lost. Reconnect to ask again.");
   if (connected) { signal_transport_resume(&s_transport); s_ready_pending=true; flush(NULL); } redraw();
 }
 static void window_load(Window *window) {
