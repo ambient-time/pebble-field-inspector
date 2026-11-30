@@ -39,6 +39,9 @@ static void home_expired(void *unused){(void)unused;}
 static void *app_timer_register(uint32_t ms,void (*f)(void*),void *ctx){(void)f;(void)ctx;assert(ms<=120000);return (void*)1;}
 static void flush(void *ctx){(void)ctx;flushes++;}
 static void redraw(void){}
+static bool s_home_left;
+static int arrivals;
+static void arrived(bool problem){(void)problem;arrivals++;}
 '''
 keys=json.loads((ROOT/'package.json').read_text())['pebble']['messageKeys']
 prefix+='\n'.join('#define MESSAGE_KEY_%s %d'%(k,i) for i,k in enumerate(keys))+'\n'
@@ -62,7 +65,11 @@ int main(void){
  reset("home-review");text(&d,MESSAGE_KEY_HomeAction,"action");char huge[902];memset(huge,'x',901);huge[901]=0;text(&d,MESSAGE_KEY_ResponseText,huge);home_receive(&d,10);assert(s_view==VIEW_HOME_RESULT && cancels==1);assert(strstr(s_home_text,"safely"));
  reset("home-review");d=message("result");text(&d,MESSAGE_KEY_HomeFavorite,"favorite");text(&d,MESSAGE_KEY_ResponseText,"Action unavailable. Check the phone.");home_receive(&d,10);assert(s_view==VIEW_HOME_RESULT && s_ack_id==10); // A refusal does not fabricate a confirmable intent.
  reset("home-list");d=message("handoff");s_home_wire.favorite[0]=0;text(&d,MESSAGE_KEY_HomeFavorite,"");text(&d,MESSAGE_KEY_ResponseText,"Review favorites on phone.");home_receive(&d,10);assert(s_view==VIEW_HOME_HANDOFF);
- puts("PASS production Home inbox: scoped replies, replay ACK, exact review, expiry, malformed/oversized rejection, refusal and handoff");
+ // Leaving a sent confirm keeps its result: it still lands on the result screen, with one arrival cue.
+ reset("home-confirm");s_request_pending=false;s_view=VIEW_HOME_RESULT;s_home_left=true;arrivals=0;d=message("result");text(&d,MESSAGE_KEY_HomeFavorite,"favorite");text(&d,MESSAGE_KEY_ResponseText,"Kitchen light turned on.");
+ home_receive(&d,10);assert(s_view==VIEW_HOME_RESULT && !s_home_left && !strcmp(s_home_text,"Kitchen light turned on.") && arrivals==1 && s_ack_id==10);
+ reset("home-confirm");s_view=VIEW_HOME_RESULT;s_home_left=false;strcpy(s_home_text,"earlier");home_receive(&d,10);assert(!strcmp(s_home_text,"earlier")); // Not waiting and not left: ignored.
+ puts("PASS production Home inbox: scoped replies, replay ACK, exact review, expiry, malformed/oversized rejection, refusal, handoff and a late confirm result");
 }
 '''
 with tempfile.TemporaryDirectory(prefix='signal-home-c-') as td:
@@ -73,6 +80,6 @@ with tempfile.TemporaryDirectory(prefix='signal-home-c-') as td:
 # A confirm that times out must not invite a second send.
 timeout_src=fn('timeout_text')
 with tempfile.TemporaryDirectory() as d:
- c=Path(d)/'t.c'; c.write_text('#include <assert.h>\n#include <string.h>\n'+timeout_src+'\nint main(void){assert(strstr(timeout_text("home-confirm"),"may have run"));assert(!strstr(timeout_text("home-confirm"),"ask again"));assert(strstr(timeout_text("home-list"),"ask again"));assert(strstr(timeout_text("question"),"ask again"));return 0;}\n')
+ c=Path(d)/'t.c'; c.write_text('#include <assert.h>\n#include <string.h>\n'+timeout_src+'\nint main(void){assert(strstr(timeout_text("home-confirm"),"may have run"));assert(!strstr(timeout_text("home-confirm"),"ask again"));assert(strstr(timeout_text("home-list"),"try again"));assert(strstr(timeout_text("question"),"try again"));return 0;}\n')
  subprocess.run(['cc','-Wall','-Werror','-o',str(Path(d)/'t'),str(c)],check=True); subprocess.run([str(Path(d)/'t')],check=True)
 print('Home timeout wording checks passed.')
