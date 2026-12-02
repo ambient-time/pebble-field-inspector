@@ -1,6 +1,10 @@
 # Signal Station messaging addon preparation
 
-By Luke Steuber. September 10, 2026.
+Historical preparation record, September 10, 2026, with follow-ups below.
+Later [September release](home-release-2026-09-15.md) and
+[October preview](download-preview-2026-10-03.md) records describe subsequent
+distribution. The draft and installation holds below describe this preparation
+period, not the current Store status.
 
 The next standalone addon is built from this native source using the companion repository's versioned watch-release descriptor. It retains UUID e2fd86ec-dfb8-460c-afc1-ebe4d071657a, omits PKJS, and requires com.lukesteuber.signalstation. Native wording now points to the phone app and makes dictation conditional. The historical source package version is retained; the addon descriptor owns its distribution version.
 
@@ -35,8 +39,8 @@ A fresh Flint SDK emulator running 4.33.2 was reported by that host as platform
 `emery`, revision `unknown`. Correct Flint package selection and startup are
 therefore still unverified. Gabbro and physical-watch checks remain open.
 
-Evidence lives in
-`/Volumes/Galactus/drummer/signal-station/pebble-integration-20260911/`.
-The companion repository's `docs/signal-station/pebble-integration.md` records
-the walkthrough and acceptance boundaries. No store metadata, watch bytes,
-pairing or physical device changed in this run. The installation hold remains.
+The companion repository's
+[integration record](https://github.com/ambient-time/pebble-inspector-companion/blob/003bd5a4/docs/signal-station/pebble-integration.md)
+records the walkthrough and acceptance boundaries. The full emulator evidence
+is archived separately and is not included in this checkout. No store metadata,
+watch bytes, pairing or physical device changed in this run. The installation hold remains.

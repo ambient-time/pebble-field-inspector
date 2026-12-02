@@ -1,6 +1,7 @@
 # Pebble 2 reset investigation
 
-By Luke Steuber. September 9, 2026.
+Historical investigation record, September 9, 2026. Holds and download-page
+status below describe that date; see [later release evidence](home-release-2026-09-15.md).
 
 Watch installation is paused following an owner report of a hard reset after
 sideloading. The owner subsequently confirmed erased settings and return to setup, and
@@ -155,8 +156,8 @@ and [corrected capture result](evidence/pebble-2-reset-20260909/after-fixed-nati
 retain the comparison. The relay script in that directory is the exact local
 harness, with fixed loopback ports and a disposable working directory; do not
 use it with hardware. It records packet types and lengths, not chat or sensor
-payloads. Full emulator logs and the disposable Android data image are retained
-under `/Volumes/Galactus/drummer/staging/signal-station-reset-emulator/`.
+payloads. Full emulator logs and the disposable Android data image were archived
+separately and are not included in this checkout.
 The dedicated emulator processes were stopped after evidence collection.
 
 ## Firmware source cross-check

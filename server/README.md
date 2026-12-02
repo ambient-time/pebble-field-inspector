@@ -23,7 +23,7 @@ python3 server/inspector.py --port 5055
 
 `DREAMER_API_BASE` defaults to `http://127.0.0.1:5200`; a remote gateway must use HTTPS. `DREAMER_KEY_FILE` defaults to `~/.config/dreamer/key`. Keep that gateway credential readable only by the service user. `INSPECTOR_STATE` defaults to `~/.local/state/field-inspector/tokens.db`.
 
-The supplied systemd unit is an operator template. Adjust its user and paths for the host, create its writable state directory first, and route an HTTPS prefix to the loopback port. For the default phone endpoint, strip `/pebble-inspector` before forwarding:
+The supplied systemd unit is an operator template with example account `field-inspector`, checkout `/srv/field-inspector`, and home `/home/field-inspector`. Adjust its user and paths for the host, create its writable state directory first, and route an HTTPS prefix to the loopback port. For the default phone endpoint, strip `/pebble-inspector` before forwarding:
 
 ```caddyfile
 handle_path /pebble-inspector/* {

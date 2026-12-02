@@ -1,6 +1,6 @@
-# Pebble Home release — September 15, 2026
+# Pebble Home release: September 15, 2026
 
-By Luke Steuber. Observed: **1.7.1 Published**, visible in the
+Observed: **1.7.1 Published**, visible in the
 [Pebble Store](https://apps.repebble.com/37360ca4d9764881bd1d6f4d), with matching
 PBW bytes on the [download page](https://dr.eamer.dev/downloads/apps/signal-station/).
 The compatible phone download is Android `0.5.0-home-dev`, build 17.

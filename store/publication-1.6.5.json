@@ -62,8 +62,8 @@
     "required": true
   },
   "verifiedAt": "2026-09-14T23:01:48.016303+00:00",
-  "authorization": "Luke requested release after Consensus and media; prior unlisted choice retained.",
-  "review": "Codex gpt-6-astra and Grok grok-4.6-build. Four reproduced code-preservation findings fixed; Grok dissent about physical proof retained.",
+  "authorization": "Release requested after review and media preparation; prior unlisted choice retained.",
+  "review": "Four reproduced code-preservation findings fixed; physical validation remains unproven.",
   "directDownloadVerification": {
     "checks": 100,
     "passed": 100,
@@ -71,6 +71,6 @@
       "dr.eamer.dev",
       "lukesteuber.com"
     ],
-    "evidence": "/Volumes/Galactus/drummer/signal-station/markdown-20260914/public-verification.json"
+    "evidence": "<evidence-archive>/signal-station/markdown-20260914/public-verification.json"
   }
 }

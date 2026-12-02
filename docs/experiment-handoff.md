@@ -1,6 +1,6 @@
 # Field Inspector: parked experiment
 
-By Luke Steuber. Saved September 7, 2026.
+Saved September 7, 2026.
 
 ## Decision
 
