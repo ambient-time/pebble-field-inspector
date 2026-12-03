@@ -242,10 +242,6 @@ baseline and records a specific finding before further implementation.
 
 ## Review decisions and delivery
 
-I ordered the milestones around a hardware proof, an explicit native/JavaScript
-boundary, and early text delivery. The decisions below record the technical
-tradeoffs; physical acceptance remains separate.
-
 | Review issue | Decision |
 |---|---|
 | Prioritize a hardware proof | Accepted: existing relay first, direct phone operation later |
