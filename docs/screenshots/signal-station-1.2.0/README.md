@@ -1,7 +1,7 @@
 # Signal Station 1.2.0 native screenshots
 
 Captured September 9, 2026 from the frozen 22e1f77 watch binary using Pebble SDK
-4.33.1 emulators. By Luke Steuber.
+4.33.1 emulators.
 
 PBW SHA-256: `2584b4f46f2c26228ff711bfb497196e1803d9229b8c04bdac7eeb8be672c911`.
 The PBW and committed source were not modified for these captures.

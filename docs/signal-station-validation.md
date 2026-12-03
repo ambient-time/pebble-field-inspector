@@ -4,7 +4,7 @@ Historical version record. For current Home release evidence, see
 [September 15: Pebble 1.7.1 / Android build 17](home-release-2026-09-15.md).
 
 
-By Luke Steuber. Host checks on September 9, 2026.
+Host checks on September 9, 2026.
 
 - 25 native bridge protocol tests pass, including capture with no answer provider,
   history as a bounded read-only fetch, local history acknowledgement, cancelled
@@ -23,7 +23,7 @@ By Luke Steuber. Host checks on September 9, 2026.
 
 ## Prior 1.1.0 evidence
 
-By Luke Steuber. Implementation checks on September 8, 2026.
+Implementation checks on September 8, 2026.
 
 - Native bridge protocol: 20 host tests pass, including same-ID phone Record,
   cancellation without feedback loops, UTF-8 text limits, watch text receipt,
@@ -31,7 +31,7 @@ By Luke Steuber. Implementation checks on September 8, 2026.
 - Host C checks pass for vibration-filtered bounded motion aggregation and UTF-8
   copy boundaries. The actual local-day helper passes spring/fall DST checks.
 - Today plus seven complete previous local days are collected separately; the
-  latest completed >=2h sleep episode in 48h is labelled as a heuristic.
+  latest completed >=2h sleep episode in 48h is labeled as a heuristic.
 - SDK 4.33.1 builds all six targets. The first complete build used approximately
   19KB static RAM and left over 46KB free on the 64KB targets.
 - No speech synthesis, speaker transport, or forced-on backlight is in the active

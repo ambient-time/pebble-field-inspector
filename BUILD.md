@@ -6,14 +6,11 @@ No provider key, service account, or package download is required for watch chec
 ## Current standalone addon
 
 The Android Signal Station app and native Pebble addon cooperate through the
-existing Pebble Android host. The current addon contains no PKJS. After committing
-the reviewed watch source, build it from the companion repository:
-
-```sh
-python3 scripts/build-signal-addon-watch.py ../pebble-field-inspector \
-  --descriptor signalApp/watch-collection-preview.json \
-  --output signalApp/build/watch-collection-preview
-```
+existing Pebble Android host. The current addon contains no PKJS. Its builder and
+versioned descriptors live in the separate
+[companion repository](https://github.com/ambient-time/pebble-inspector-companion);
+follow that repository's build instructions. This checkout's root build produces
+the historical PKJS package described below, not the standalone preview.
 
 The collection-preview descriptor pins the source commit and separate development
 version. Keep the existing `watch-release.json` and older immutable artifacts.
@@ -123,14 +120,18 @@ Android companion repository; the historical PKJS runtime does not enable Home.
 
 `npm run test:client` includes sanitized C tests of the actual Home inbox and
 button handlers. In the Android companion, run
-`node scripts/test_signal_home_watch_protocol.js /absolute/path/to/watch/tests/client.test.js`
+`node scripts/test_signal_home_watch_protocol.js ../pebble-field-inspector/tests/client.test.js`
 to exercise both Home and the existing protocol regressions against its actual
 standalone runtime. These tests and six-target compilation do not prove physical
 watch interaction or successful device actions.
 
-## Reviewed questions (unreleased source)
+## Reviewed questions source contract
 
-The published 1.7.1 package is unchanged. The current source adds these append-only
+The [September release record](docs/home-release-2026-09-15.md) documents 1.7.1
+as published; the [October preview record](docs/download-preview-2026-10-03.md)
+documents reviewed questions in the separate 1.8.1 preview. Current source and
+the historical root-package version are not Store publication evidence.
+The source adds these append-only
 keys, numbered 10034–10050: `BridgeSession`, `QuestionReviewVersion`, `QuestionMode`,
 `QuestionDraft`, `QuestionRevision`, `QuestionReview`, `QuestionExpires`,
 `QuestionContextKind`, `QuestionContextId`, `QuestionHomeMode`, `QuestionSystem`,
@@ -158,7 +159,7 @@ A runtime replacement issues `ready-challenge` with a new `BridgeSession`.
 The watch invalidates old review controls and renegotiates without restarting
 the watch app. Both immediate and callback transport failures share an envelope
 budget of four attempts, then pause until explicit retry or reconnect. The retry
-pattern is adapted from Luke Steuber's MIT-licensed Gadget Watch `0ffef1e`.
+pattern is adapted from the MIT-licensed Gadget Watch `0ffef1e`.
 
 Run `node scripts/test_signal_question_watch_protocol.js` in the companion for
 the actual standalone question flow. The optional historical test path in the

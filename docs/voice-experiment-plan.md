@@ -1,6 +1,6 @@
 # Field Inspector voice experiment
 
-Approved implementation plan, 2026-09-06. By Luke Steuber.
+Approved implementation plan, 2026-09-06.
 
 This is the implementation contract. Gate results belong in
 [device validation](device-validation.md); an unchecked gate remains open.
@@ -241,10 +241,6 @@ These are targets, not current measurements. A failed gate preserves the working
 baseline and records a specific finding before further implementation.
 
 ## Review decisions and delivery
-
-Two advisory Claude CLI reviews completed using `claude-opus-4-8` during planning.
-Opus 5.1 was not verified. The reviews helped order the milestones, identify the
-missing native/JavaScript boundary, and require early text delivery.
 
 | Review issue | Decision |
 |---|---|

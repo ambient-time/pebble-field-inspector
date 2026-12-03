@@ -245,5 +245,5 @@
   },
   "verifiedAt": "2026-09-14T22:17:21.334049+00:00",
   "authorization": "Luke Steuber requested the current watch app on Pebble unlisted.",
-  "notes": "Existing 1.5.0 draft preserved. No public-discovery visibility enabled. Public-download verification remains blocked by Store responses; existing Drummer artifact remains available."
+  "notes": "Existing 1.5.0 draft preserved. No public-discovery visibility enabled. Public-download verification remains blocked by Store responses; existing direct-download artifact remains available."
 }

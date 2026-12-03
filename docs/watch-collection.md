@@ -1,6 +1,6 @@
 # Watch collection
 
-By Luke Steuber. September 13, 2026.
+September 13, 2026.
 
 ## Scope and baseline
 
@@ -88,7 +88,7 @@ release v4.37.0 and installed app SDK 4.33.1:
 
 | Priority | Work | Evidence and next validation |
 | --- | --- | --- |
-| 1 | Heart interval quality and timing | Internal HRV events contain quality/off-wrist status; the public getter returns only cached PPI milliseconds. Design a versioned record with sequence, quality and clearly labelled timing. Exact beat acquisition timing remains uncertain. |
+| 1 | Heart interval quality and timing | Internal HRV events contain quality/off-wrist status; the public getter returns only cached PPI milliseconds. Design a versioned record with sequence, quality and clearly labeled timing. Exact beat acquisition timing remains uncertain. |
 | 1 | Fresh ambient-light interface | Internal drivers have sampling controls, cached readings and board-dependent lux conversion. Expose validity, age and calibration status; test screen/backlight effects. |
 | 2 | Short gyroscope captures | Time 2 and 2 Duo use LSM6DSO, but the driver leaves the gyro off. Implement power-mode transitions and restoration; prove useful rotation data and measure battery impact. |
 | 2, Duo only | Pressure readings | BMP390 initialization currently probes the sensor and powers it down. Add calibrated measurements before any altitude inference. Time 2 has no equivalent board configuration. |

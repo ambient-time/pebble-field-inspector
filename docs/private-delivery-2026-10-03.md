@@ -1,6 +1,6 @@
 # Signal Station 1.8.0 private staging
 
-By Luke Steuber. October 3, 2026.
+October 3, 2026.
 
 The standalone reviewed-question package from source
 `428c09fd42531765cf37009a553ae683370c3e59` is saved as **Draft** under existing
@@ -47,10 +47,9 @@ The unpublished 1.8.0 draft and public 1.7.1 listing remain unchanged.
 
 The next requested device pair is Pebble 2 SE and the Pixel previously identified
 as Pixel 9a. At this checkpoint, ADB lists no devices or discovered wireless
-debugging services. Galactus is absent from the mounted volumes and external
-physical disk inventory; the canonical Android checkout and pinned preview
-artifacts are unavailable. No pairing, firmware, application install, provider
-setting, or public release was changed during this continuation.
+debugging services. The Android checkout and pinned preview
+artifacts are unavailable at this checkpoint. No pairing, firmware, application
+install, provider setting, or public release was changed during this continuation.
 
 Measured on source `915ac54`: all 34 historical phone-protocol tests and the
 native host contracts pass. An incremental native build initially failed because
@@ -71,8 +70,8 @@ Those are earlier install observations, not freshly verified device state.
 The source is pinned by companion commit `25ff91ba45babb87930da85bdcf5fa9817f2b10a`.
 Real Gemma inference and a completed 2 SE watch/phone exchange remain unverified.
 
-When the devices and drive return, first read the existing stock-host connection
-and watch firmware without replacing the pairing owner. Keep the recovered
+When the devices and preview artifacts are available, first read the existing
+stock-host connection and watch firmware without replacing the pairing owner. Keep the recovered
 2 SE's [incident boundary](pebble-2-reset-investigation.md) separate from the
 Time 2 installation receipt. Do not use the historical pairing companion or
 root PBW to reproduce the incident.
@@ -97,9 +96,25 @@ run-state requests succeeded; no watch app was launched or installed. The tempor
 USB port forward was removed after the query. Signal Android build 20 is still
 installed, with the earlier first-install and update timestamps preserved.
 
-Galactus remains unavailable. The next standalone addon must be built from the
-corrected committed source using the companion's descriptor with a new version;
+The preview artifacts remain unavailable at this checkpoint. The next standalone
+addon must be built from the corrected committed source using the companion's descriptor with a new version;
 do not overwrite the immutable 1.8.0 package or install the historical root PBW.
 Physical rendering, dictation, selected-source capture and reviewed-question
 delivery on this pair remain open. No new Store draft or public download was
 created or changed.
+
+## October 5, 2026 private validation checkpoint
+
+Signal Station Android **0.9.2-public-data-dev (24)** is privately installed on
+Pixel 9a and Pixel 10 with matching artifact checksums. It adds provider-response
+safety guards to the environmental readings and public-feed connection fixes.
+The watch preview remains **1.8.1**; this phone fix made no new watch package or
+public release. See the [build 24 receipt](https://github.com/ambient-time/pebble-inspector-companion/blob/codex/signal-consent/docs/signal-station/private-build24-2026-10-05.md).
+
+The [phone and watch diagnostic record](https://github.com/ambient-time/pebble-inspector-companion/blob/codex/signal-consent/docs/signal-station/attention-watch-validation-2026-10-04.md)
+records the remaining physical 2 SE favorite-screen and TalkBack checks. A running
+app acknowledgement can coexist with a system overlay such as Ping or Fully
+Charged. Press Back (the single left button) to dismiss it, open Signal Station,
+then hold Down (bottom-right) and select a favorite. Verify the value, source and
+age. Use version or current-app requests for screen-neutral diagnostics. An
+acknowledgement is not visual acceptance.
