@@ -1,6 +1,6 @@
 # Reviewed wrist questions and reliable Home controls
 
-By Luke Steuber. October 3, 2026. Implementation plan; verification is recorded separately.
+October 3, 2026. Implementation plan; verification is recorded separately.
 
 ## Decisions
 

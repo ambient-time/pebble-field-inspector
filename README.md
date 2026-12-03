@@ -1,31 +1,40 @@
 # Signal Station
 
-Capture signals. Notice what changes.
-
-[![Download Signal Station](https://img.shields.io/badge/Signal_Station-Download-2563eb?style=flat-square)](https://dr.eamer.dev/downloads/apps/signal-station/) [![F-Droid repository](https://img.shields.io/badge/F--Droid-LocalType_releases_repo-1976D2?style=flat-square)](https://dr.eamer.dev/downloads/fdroid/) [![Pebble Appstore](https://img.shields.io/badge/Pebble-Appstore-FF4700?style=flat-square)](https://apps.repebble.com/37360ca4d9764881bd1d6f4d) [![Ambient Time](https://img.shields.io/badge/Ambient_Time-Collection-181717?style=flat-square)](https://github.com/ambient-time)
-
 I built Signal Station as a field notebook for Android and Pebble. Save the
 readings you choose, compare places over time, and ask questions about what you
 find. You can also chat from your wrist without collecting anything first.
 The phone keeps full conversations and saved readings.
 
-By Luke Steuber. Install the separate **Signal Station** Android app alongside
+Install the separate **Signal Station** Android app alongside
 your usual Pebble app. Signal Station owns chat, readings and local history;
 the Pebble app keeps the watch connected. The watch app is still in testing.
 
-## Current testing downloads — October 3, 2026
+## Source, releases, and previews
 
-The [download page](https://dr.eamer.dev/downloads/apps/signal-station/) offers
-Pebble **1.8.1** and Android build **20** (`0.7.0-local-dev`) as testing previews.
-Pebble 1.8.1 is staged as a Store draft; **1.7.1** remains the
-[published Store release](https://apps.repebble.com/37360ca4d9764881bd1d6f4d).
+This repository contains the Pebble watch source. The separate
+Android companion
+provides chat, readings, local history, and the standalone watch packaging.
+The root package retains version **1.3.0** for the historical PKJS build;
+standalone addon descriptors in the companion assign distribution versions.
+Current source includes changes beyond the published package.
+
+The [September 15 release record](docs/home-release-2026-09-15.md) records
+**1.7.1** as the published
+[Pebble Store release](https://apps.repebble.com/37360ca4d9764881bd1d6f4d).
+The [October 3 preview record](docs/download-preview-2026-10-03.md) records
+Pebble **1.8.1** and Android build **20** (`0.7.0-local-dev`) on the
+[download page](https://dr.eamer.dev/downloads/apps/signal-station/), with
+1.8.1 staged as a Store draft. These are dated observations, not a live check
+of the Store or downloads.
+
 Hold Down at home for [Home favorites](docs/watch-home.md) selected on the phone:
 readings, declared controls and scenes from Home Assistant, openHAB or Geepers.
 The phone owns credentials, exact-action permissions and dispatch. Home starts
 unconnected, with no standing action grants. Existing short-button actions remain.
 
-See [current release evidence](docs/download-preview-2026-10-03.md) for package identity and
-remaining physical acceptance. The iOS/Garmin capability audit
+Private installation checkpoints and remaining device checks are recorded in
+[the dated delivery history](docs/private-delivery-2026-10-03.md).
+The iOS/Garmin capability audit
 describes future ports; it does not establish another working companion.
 
 ## Product direction
@@ -43,7 +52,8 @@ The 1.8.1 preview adds an exact review before each wrist question. After a
 capture, Select asks about that specific saved record; after an answer, Select
 starts a follow-up. The draft offers Review and send, per-question Home access,
 Edit question, and Continue on phone. Home defaults to None for every new
-question. These changes are available in the direct preview download; the public Store release remains 1.7.1.
+question. The October 3 preview record documents these changes in 1.8.1; the
+September release record documents 1.7.1 as published.
 
 The home screen maps directly to the three right-hand buttons:
 
@@ -137,22 +147,31 @@ version 1.2.0 builds and protocol tests.
 Physical pairing, recognition, survey delivery, permission behavior, and locked-
 phone operation require a named-device run; building does not establish them.
 
-See [BUILD.md](BUILD.md) for reproducible checks. The old speech experiment and
-recovery artifacts remain preserved in [the historical handoff](docs/experiment-handoff.md).
-Its speaker-performance gates do not apply to the current text-only release.
-Future speech work needs new evidence; it must not inherit acceptance from the
-parked experiment or another app. The old server source remains available for
-recovery. Signal Station does not call it.
+## Build and check
+
+With Node.js, Python 3, and a host C compiler installed, run the offline checks
+from this repository:
+
+```sh
+npm run test:client
+```
+
+See [BUILD.md](BUILD.md) for the Pebble SDK build and standalone addon details.
+The [parked speech experiment](docs/experiment-handoff.md) and
+[reset investigation](docs/pebble-2-reset-investigation.md) retain historical
+findings and their acceptance limits. The current text-only app does not use
+the old server or establish speech playback support.
 
 ## Pebble Store release
 
 The [Pebble Store listing](https://apps.repebble.com/37360ca4d9764881bd1d6f4d)
-is public and serves version 1.7.1, checked September 15. The watch app is still in testing. Each of
-the six targets has a banner and three screenshots showing the home screen,
+was recorded as public with version 1.7.1 on September 15, 2026. The watch app is
+still in testing. Each of the six targets has a banner and three screenshots showing the home screen,
 phone handoff and help. The
-[direct download](https://dr.eamer.dev/downloads/apps/signal-station/) remains
-available. The [Home release record](docs/home-release-2026-09-15.md) and
-[1.7.1 publication receipt](store/publication-1.7.1.json) record the current
+[download page](https://dr.eamer.dev/downloads/apps/signal-station/) provides
+the separate preview channel described above. The
+[Home release record](docs/home-release-2026-09-15.md) and
+[1.7.1 publication receipt](store/publication-1.7.1.json) record that release's
 package identity. The [earlier release receipt](store/publication-1.6.6.json)
 records the 1.6.6 upload; the
 [media update](store/assets/signals-20260914/publication.json) records the later
@@ -175,3 +194,4 @@ See [public source access](docs/open-source.md) for repository and release detai
 
 - Signal Station companion
 - [Signal Station download](https://dr.eamer.dev/downloads/apps/signal-station/)
+- [F-Droid repository](https://dr.eamer.dev/downloads/fdroid/)
