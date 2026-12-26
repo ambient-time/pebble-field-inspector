@@ -11,9 +11,8 @@ the Pebble app keeps the watch connected. The watch app is still in testing.
 
 ## Source, releases, and previews
 
-This repository contains the Pebble watch source. The separate
-Android companion
-provides chat, readings, local history, and the standalone watch packaging.
+This repository contains the Pebble watch source. The separate Android
+companion provides chat, readings, local history, and the standalone watch packaging.
 The root package retains version **1.3.0** for the historical PKJS build;
 standalone addon descriptors in the companion assign distribution versions.
 Current source includes changes beyond the published package.
@@ -32,18 +31,12 @@ readings, declared controls and scenes from Home Assistant, openHAB or Geepers.
 The phone owns credentials, exact-action permissions and dispatch. Home starts
 unconnected, with no standing action grants. Existing short-button actions remain.
 
-Private installation checkpoints and remaining device checks are recorded in
-[the dated delivery history](docs/private-delivery-2026-10-03.md).
-The iOS/Garmin capability audit
-describes future ports; it does not establish another working companion.
 
 ## Product direction
 
 Signal Station is intended to combine conversation, speech, sensing and optional
 home tools, including generic ESP32 integrations. Current replies are text-only:
 Dick Tracy's phone speech, watch playback and Auto-read have not been ported.
-The direction and reuse guide
-separates existing capabilities, proposed reuse and the next validation gates.
 Text, readings and Home favorites do not require a watch speaker.
 
 ## On your wrist
@@ -157,10 +150,7 @@ npm run test:client
 ```
 
 See [BUILD.md](BUILD.md) for the Pebble SDK build and standalone addon details.
-The [parked speech experiment](docs/experiment-handoff.md) and
-[reset investigation](docs/pebble-2-reset-investigation.md) retain historical
-findings and their acceptance limits. The current text-only app does not use
-the old server or establish speech playback support.
+The [reset investigation](docs/pebble-2-reset-investigation.md) describes a crash in an earlier build. The current app uses text and does not play speech.
 
 ## Pebble Store release
 
@@ -192,6 +182,5 @@ See [public source access](docs/open-source.md) for repository and release detai
 
 ## Related
 
-- Signal Station companion
 - [Signal Station download](https://dr.eamer.dev/downloads/apps/signal-station/)
 - [F-Droid repository](https://dr.eamer.dev/downloads/fdroid/)

@@ -39,8 +39,6 @@ A fresh Flint SDK emulator running 4.33.2 was reported by that host as platform
 `emery`, revision `unknown`. Correct Flint package selection and startup are
 therefore still unverified. Gabbro and physical-watch checks remain open.
 
-The companion repository's
-integration record
-records the walkthrough and acceptance boundaries. The full emulator evidence
+The full emulator evidence
 is archived separately and is not included in this checkout. No store metadata,
 watch bytes, pairing or physical device changed in this run. The installation hold remains.

@@ -30,11 +30,8 @@ whether phone settings contain an installation token. Never record its value.
 
 ## Prepare the lab companion
 
-The companion source is
-`ambient-time/pebble-inspector-companion`,
-based on Core Devices commit `d52101ad3d8940c5aa392d6f224e774cb6f5ce84`. Its
-build guide
-owns Android commands and package verification.
+The Android companion is based on Core Devices commit
+`d52101ad3d8940c5aa392d6f224e774cb6f5ce84`. Use a compatible APK for testing.
 
 Check the built APK before installing:
 

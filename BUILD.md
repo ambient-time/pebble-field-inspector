@@ -7,10 +7,8 @@ No provider key, service account, or package download is required for watch chec
 
 The Android Signal Station app and native Pebble addon cooperate through the
 existing Pebble Android host. The current addon contains no PKJS. Its builder and
-versioned descriptors live in the separate
-companion repository;
-follow that repository's build instructions. This checkout's root build produces
-the historical PKJS package described below, not the standalone preview.
+versioned descriptors ship separately with the Android companion. The steps
+below build the historical PKJS package.
 
 The collection-preview descriptor pins the source commit and separate development
 version. Keep the existing `watch-release.json` and older immutable artifacts.

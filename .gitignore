@@ -10,3 +10,9 @@ __pycache__/
 .env.*
 *.log
 /dist/
+
+# Local working files
+/docs/private-delivery-2026-10-03.md
+/docs/experiment-handoff.md
+/server/field-inspector.service
+/docs/evidence/pebble-2-reset-20260909/wire.jsonl
